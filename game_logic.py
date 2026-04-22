@@ -114,30 +114,67 @@ class GameLogic:
 
         return None
 
-    def is_two_corner_link(self, p1, p2):
-        for y in range(-1, self.game_size + 1):
-            point_corner1 = Point(p1.x, y)
-            point_corner2 = Point(p2.x, y)
+    def _has_internal_two_corner_link(self, p1, p2):
+        for y in range(0, self.game_size):
             if y == p1.y or y == p2.y:
                 continue
-            if y == -1 or y == self.game_size:
-                if self.is_straight_link(p1, point_corner1) and self.is_straight_link(point_corner2, p2):
-                    return {'p1': point_corner1, 'p2': point_corner2}
-            else:
-                if self.is_straight_link(p1, point_corner1) and self.is_straight_link(point_corner1, point_corner2) and self.is_straight_link(point_corner2, p2) and self.is_empty_in_map(point_corner1) and self.is_empty_in_map(point_corner2):
-                    return {'p1': point_corner1, 'p2': point_corner2}
+            point_corner1 = Point(p1.x, y)
+            point_corner2 = Point(p2.x, y)
+            if self.is_straight_link(p1, point_corner1) and self.is_straight_link(point_corner1, point_corner2) and self.is_straight_link(point_corner2, p2) and self.is_empty_in_map(point_corner1) and self.is_empty_in_map(point_corner2):
+                return {'p1': point_corner1, 'p2': point_corner2}
 
-        for x in range(-1, self.game_size + 1):
-            point_corner1 = Point(x, p1.y)
-            point_corner2 = Point(x, p2.y)
+        for x in range(0, self.game_size):
             if x == p1.x or x == p2.x:
                 continue
-            if x == -1 or x == self.game_size:
-                if self.is_straight_link(p1, point_corner1) and self.is_straight_link(point_corner2, p2):
-                    return {'p1': point_corner1, 'p2': point_corner2}
-            else:
-                if self.is_straight_link(p1, point_corner1) and self.is_straight_link(point_corner1, point_corner2) and self.is_straight_link(point_corner2, p2) and self.is_empty_in_map(point_corner1) and self.is_empty_in_map(point_corner2):
-                    return {'p1': point_corner1, 'p2': point_corner2}
+            point_corner1 = Point(x, p1.y)
+            point_corner2 = Point(x, p2.y)
+            if self.is_straight_link(p1, point_corner1) and self.is_straight_link(point_corner1, point_corner2) and self.is_straight_link(point_corner2, p2) and self.is_empty_in_map(point_corner1) and self.is_empty_in_map(point_corner2):
+                return {'p1': point_corner1, 'p2': point_corner2}
+
+        return None
+
+    def _has_boundary_detour_link(self, p1, p2):
+        if not self._is_internal_path_completely_blocked(p1, p2):
+            return None
+
+        for y in [-1, self.game_size]:
+            if y == p1.y or y == p2.y:
+                continue
+            point_corner1 = Point(p1.x, y)
+            point_corner2 = Point(p2.x, y)
+            if self.is_straight_link(p1, point_corner1) and self.is_straight_link(point_corner1, point_corner2) and self.is_straight_link(point_corner2, p2):
+                return {'p1': point_corner1, 'p2': point_corner2}
+
+        for x in [-1, self.game_size]:
+            if x == p1.x or x == p2.x:
+                continue
+            point_corner1 = Point(x, p1.y)
+            point_corner2 = Point(x, p2.y)
+            if self.is_straight_link(p1, point_corner1) and self.is_straight_link(point_corner1, point_corner2) and self.is_straight_link(point_corner2, p2):
+                return {'p1': point_corner1, 'p2': point_corner2}
+
+        return None
+
+    def _is_internal_path_completely_blocked(self, p1, p2):
+        if self.is_straight_link(p1, p2):
+            return False
+
+        if self.is_one_corner_link(p1, p2) is not None:
+            return False
+
+        if self._has_internal_two_corner_link(p1, p2) is not None:
+            return False
+
+        return True
+
+    def is_two_corner_link(self, p1, p2):
+        internal_result = self._has_internal_two_corner_link(p1, p2)
+        if internal_result:
+            return internal_result
+
+        boundary_result = self._has_boundary_detour_link(p1, p2)
+        if boundary_result:
+            return boundary_result
 
         return None
 

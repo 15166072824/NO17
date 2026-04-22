@@ -269,6 +269,108 @@ class TestGameEnd(unittest.TestCase):
         self.assertTrue(self.game.is_game_end())
 
 
+class TestBoundaryDetourBug(unittest.TestCase):
+    def setUp(self):
+        self.game = GameLogic(game_size=6)
+        self.game.create_empty_map()
+
+    def test_internal_two_corner_link_available(self):
+        self.game.set_map([
+            [1, 2, -1, -1, 3, 4],
+            [-1, -1, -1, -1, -1, -1],
+            [-1, -1, -1, -1, -1, -1],
+            [-1, -1, -1, -1, -1, -1],
+            [-1, -1, -1, -1, -1, -1],
+            [5, 6, -1, -1, 1, 7],
+        ])
+
+        p1 = Point(0, 0)
+        p2 = Point(4, 5)
+
+        result = self.game.get_link_type(p1, p2)
+        self.assertEqual(result['type'], GameLogic.TWO_CORNER_LINK)
+
+    def test_boundary_detour_blocked_when_internal_path_exists(self):
+        self.game.set_map([
+            [1, 2, 3, 4, 5, 6],
+            [-1, -1, -1, -1, -1, -1],
+            [-1, -1, -1, -1, -1, -1],
+            [-1, -1, -1, -1, -1, -1],
+            [7, 8, 9, 10, 11, 12],
+            [1, 13, 14, 15, 16, 17],
+        ])
+
+        p1 = Point(0, 0)
+        p2 = Point(0, 5)
+
+        result = self.game.get_link_type(p1, p2)
+        self.assertEqual(result['type'], GameLogic.NONE_LINK)
+
+    def test_boundary_detour_not_allowed_when_straight_link_exists(self):
+        self.game.set_map([
+            [1, -1, -1, -1, -1, 1],
+            [-1, -1, -1, -1, -1, -1],
+            [-1, -1, -1, -1, -1, -1],
+            [-1, -1, -1, -1, -1, -1],
+            [-1, -1, -1, -1, -1, -1],
+            [-1, -1, -1, -1, -1, -1],
+        ])
+
+        p1 = Point(0, 0)
+        p2 = Point(5, 0)
+
+        result = self.game.get_link_type(p1, p2)
+        self.assertEqual(result['type'], GameLogic.STRAIGHT_LINK)
+
+    def test_boundary_detour_not_allowed_when_one_corner_exists(self):
+        self.game.set_map([
+            [1, -1, -1, -1, -1, -1],
+            [-1, -1, -1, -1, -1, -1],
+            [-1, -1, -1, -1, -1, -1],
+            [-1, -1, -1, -1, -1, -1],
+            [-1, -1, -1, -1, -1, -1],
+            [-1, -1, -1, -1, -1, 1],
+        ])
+
+        p1 = Point(0, 0)
+        p2 = Point(5, 5)
+
+        result = self.game.get_link_type(p1, p2)
+        self.assertEqual(result['type'], GameLogic.ONE_CORNER_LINK)
+
+    def test_boundary_detour_not_allowed_when_internal_two_corner_exists(self):
+        self.game.set_map([
+            [1, 2, -1, -1, -1, -1],
+            [3, -1, -1, -1, -1, -1],
+            [-1, -1, -1, -1, -1, -1],
+            [-1, -1, -1, -1, -1, -1],
+            [-1, -1, -1, -1, -1, 4],
+            [-1, -1, -1, -1, 5, 1],
+        ])
+
+        p1 = Point(0, 0)
+        p2 = Point(5, 5)
+
+        result = self.game.get_link_type(p1, p2)
+        self.assertEqual(result['type'], GameLogic.TWO_CORNER_LINK)
+
+    def test_completely_surrounded_no_link(self):
+        self.game.set_map([
+            [2, 3, 4, 5, 6, 7],
+            [8, 1, -1, -1, -1, 9],
+            [10, -1, -1, -1, -1, 11],
+            [12, -1, -1, -1, -1, 13],
+            [14, -1, -1, -1, 1, 15],
+            [16, 17, 18, 19, 20, 21],
+        ])
+
+        p1 = Point(1, 1)
+        p2 = Point(4, 4)
+
+        result = self.game.get_link_type(p1, p2)
+        self.assertEqual(result['type'], GameLogic.NONE_LINK)
+
+
 class TestComplexScenarios(unittest.TestCase):
     def setUp(self):
         self.game = GameLogic(game_size=8)
